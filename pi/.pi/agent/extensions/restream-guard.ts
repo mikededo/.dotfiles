@@ -21,7 +21,7 @@ const under = (path: string, dir: string) => {
 }
 
 const cwdCache = new Map<string, boolean>()
-const isRestreamCwd = (cwd: string) => {
+export const isRestreamCwd = (cwd: string) => {
   if (!cwdCache.has(cwd)) {
     let hit = true // fail closed
     try {
