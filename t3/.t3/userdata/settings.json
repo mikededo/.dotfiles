@@ -198,7 +198,7 @@
   "autoResumeLimitedThreads": true,
   "sidebarAutoSettleOnMerge": false,
   "defaultTheme": "linear",
-  "defaultThemeSetAt": "2026-11-25T15:07:18.070Z",
+  "defaultThemeSetAt": "2026-12-01T11:42:06.471Z",
   "defaultThreadEnvMode": "local",
   "addProjectBaseDirectory": "~/Documents",
   "textGenerationModelSelection": {
@@ -211,7 +211,7 @@
       }
     ]
   },
-  "threadTitleInstructions": "The convention:\n\n- **Top-level:** `<project> · <goal>`, with the ticket if there is one. Example: `restream · CLP-3354 Mobile clip creation flow`.\n- **Delegated:** `<role> · <what>`, no project name. Repeated rounds get a number. Example: `review 2 · names, pins and removal`.\n- **Roles (closed list):** `build`, `fix`, `review`, `recheck`, `research`, `design`, `cleanup`.\n- **Language:** Spanish or English, mixing is fine. Under ~60 characters.\n\nTop-level thread: \"<project> · <goal>\". Add the ticket first if one exists, e.g. \"restream · CLP-3354 Mobile clip creation flow\". Project always in lowercase.\nDelegated thread: \"<role> · <what>\". Leave out the project. Role must be one of: build, fix, review, recheck, research, design, cleanup. If this is a repeated round, add a number: \"review 2 · names, pins and removal\".\n\nUse Spanish or English, whichever reads best; mixing is fine. Keep it under 60 characters. Name the concrete thing, not the process (\"names, pins and removal\", not \"work on stuff\").",
+  "threadTitleInstructions": "Thread titles are always fully lowercase.\n\nTop-level thread: \"<goal>\". No project name: the project icon already shows it. Name what the work does, e.g. \"mobile clip creation flow\". Never put ticket ids (clp-3354, eng-991) in the title: a thread may cover several tickets, and an id says nothing about the work.\nDelegated thread: \"<role> · <what>\". Role must be one of: build, fix, review, recheck, research, design, cleanup. If this is a repeated round, add a number: \"review 2 · names, pins and removal\".\n\nUse Spanish or English, whichever reads best; mixing is fine. Keep it under 60 characters. Name the concrete thing, not the process (\"names, pins and removal\", not \"work on stuff\").",
   "branchNamingMode": "semantic",
   "branchNamePrefix": "",
   "removeAgentCreditsOnMerge": true,
