@@ -6,7 +6,7 @@
   "compaction": {
     "modelOverrides": {
       "anthropic/claude-opus-5-5": {
-        "reserveTokens": 800000
+        "reserveTokens": 600000
       },
       "anthropic/claude-fable-5": {
         "reserveTokens": 572000
@@ -18,7 +18,7 @@
         "reserveTokens": 572000
       },
       "anthropic/claude-sonnet-5-5": {
-        "reserveTokens": 800000
+        "reserveTokens": 600000
       },
       "anthropic/claude-haiku-5-5": {
         "reserveTokens": 800000
