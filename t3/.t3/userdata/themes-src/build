@@ -1,0 +1,12 @@
+#!/bin/sh
+# Writes each themes-src/<name>.css into the `css` field of themes/<name>.json.
+set -eu
+cd "$(dirname "$0")"
+for src in *.css; do
+  name="${src%.css}"
+  json="../themes/$name.json"
+  tmp="$(mktemp)"
+  jq --rawfile css "$src" '.css = $css' "$json" > "$tmp"
+  mv "$tmp" "$json"
+  echo "built $json"
+done
