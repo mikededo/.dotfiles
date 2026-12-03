@@ -161,6 +161,7 @@
     "worktreeOnDelete": true,
     "worktreeUnchanged": true
   },
+  "fastWorktreeCheckout": true,
   "defaultAutoPull": true,
   "projectScriptOverrides": {
     "e1502720-12f6-4ef3-aad5-92c9ed0a5fb3": [
@@ -196,9 +197,10 @@
   "projectSettingsFolded": true,
   "idleCompaction": "onReturn",
   "autoResumeLimitedThreads": true,
+  "promptSuggestionsEnabled": true,
   "sidebarAutoSettleOnMerge": false,
   "defaultTheme": "linear",
-  "defaultThemeSetAt": "2026-12-01T15:22:26.191Z",
+  "defaultThemeSetAt": "2026-12-03T11:39:04.928Z",
   "defaultThreadEnvMode": "local",
   "addProjectBaseDirectory": "~/Documents",
   "textGenerationModelSelection": {
@@ -230,6 +232,7 @@
     "codex": {
       "driver": "codex",
       "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "setupMode": "existing"
       }
@@ -238,14 +241,20 @@
       "driver": "pi",
       "displayName": "Pi",
       "enabled": true,
+      "usageAccess": "allowed",
       "config": {
         "binaryPath": "/Users/mikededo/.bun/bin/pi"
       }
     },
     "cursor": {
       "driver": "cursor",
-      "displayName": "Cursor",
-      "enabled": true
+      "displayName": "Grok Build",
+      "enabled": true,
+      "usageAccess": "allowed"
+    },
+    "claudeAgent": {
+      "driver": "claudeAgent",
+      "usageAccess": "allowed"
     }
   }
 }
