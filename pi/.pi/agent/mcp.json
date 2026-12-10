@@ -1,23 +1,32 @@
 {
   "mcpServers": {
     "linear-finlai": {
-      "url": "https://mcp.linear.app/mcp"
+      "url": "https://mcp.linear.app/mcp",
+      "description": "Linear issues and projects, Finlai workspace"
     },
     "linear-restream": {
-      "url": "https://mcp.linear.app/mcp"
+      "url": "https://mcp.linear.app/mcp",
+      "description": "Linear issues and projects, Restream workspace"
+    },
+    "linear-personal": {
+      "url": "https://mcp.linear.app/mcp",
+      "description": "Linear issues and projects, personal workspace"
     },
     "posthog-finlai": {
-      "url": "https://mcp.posthog.com/mcp"
+      "url": "https://mcp.posthog.com/mcp",
+      "description": "PostHog analytics for Finlai"
     },
     "notion-finlai": {
-      "url": "https://mcp.notion.com/mcp"
+      "url": "https://mcp.notion.com/mcp",
+      "description": "Finlai's Notion docs and wikis"
     },
     "pencil": {
       "command": "/Applications/Pen.app/Contents/Resources/app.asar.unpacked/out/mcp-server-darwin-arm64",
       "args": [
         "--app",
         "desktop"
-      ]
+      ],
+      "description": "Read and edit .pen design files"
     },
     "neon-finlai": {
       "url": "https://mcp.neon.tech/mcp?readonly=true&projectId=young-union-79638049&secrets=none",
@@ -31,7 +40,8 @@
       "command": "/Users/mikededo/.local/bin/browse",
       "args": [
         "mcp"
-      ]
+      ],
+      "description": "Drive my real Chrome browser"
     }
   }
 }
