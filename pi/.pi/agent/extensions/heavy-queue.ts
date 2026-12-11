@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path'
 // same queue with `lockf -k ~/.local/state/heavy-slot.lock <command>`.
 export const LOCK_FILE = join(homedir(), '.local/state/heavy-slot.lock')
 
-const FINLAI_CHECKOUT = /projects\/finlai\b/
+const FINLAI_CHECKOUT = /\/finlai\b/
 const WAIT_NOTICE_MS = 1000
 
 const HEAVY_COMMANDS = [
