@@ -12,6 +12,8 @@ import { dirname, join } from 'node:path'
 // same queue with `lockf -k ~/.local/state/heavy-slot.lock <command>`.
 export const LOCK_FILE = join(homedir(), '.local/state/heavy-slot.lock')
 
+const FINLAI_CHECKOUT = /projects\/finlai\b/
+
 const HEAVY_COMMANDS = [
   /\bbun\s+run\b[^;&|\n]*?\s(?:quality|test(?::[\w-]+)?|build(?::[\w-]+)?|lint(?::fix)?|typecheck)(?=$|[\s;&|)])/,
   /\bturbo\s+(?:run|build|test|lint|typecheck)\b/,
@@ -24,6 +26,10 @@ export function isHeavyCommand(command: string) {
     return false
   }
   return HEAVY_COMMANDS.some((pattern) => pattern.test(command))
+}
+
+export function needsSlot(cwd: string, command: string) {
+  return FINLAI_CHECKOUT.test(`${cwd}\n${command}`) && isHeavyCommand(command)
 }
 
 function acquireSlot(signal?: AbortSignal) {
@@ -51,7 +57,7 @@ export default function heavyQueue(pi: ExtensionAPI) {
   const held = new Map<string, ChildProcess>()
 
   pi.on('tool_call', async (event, ctx) => {
-    if (!isToolCallEventType('bash', event) || !isHeavyCommand(event.input.command)) {
+    if (!isToolCallEventType('bash', event) || !needsSlot(ctx.cwd, event.input.command)) {
       return undefined
     }
     const holder = await acquireSlot(ctx.signal)
