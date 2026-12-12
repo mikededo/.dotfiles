@@ -3,8 +3,9 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "lint": "eslint extensions",
-    "lint:fix": "eslint extensions --fix"
+    "lint": "eslint extensions tests",
+    "lint:fix": "eslint extensions tests --fix",
+    "test": "node --test tests/*.test.ts"
   },
   "devDependencies": {
     "@antfu/eslint-config": "9.0.0",

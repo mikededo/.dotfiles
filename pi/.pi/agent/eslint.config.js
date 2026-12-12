@@ -25,6 +25,9 @@ export default antfu({
     quotes: 'single',
     semi: false
   },
+  test: {
+    overrides: { 'test/no-import-node-test': 'off' }
+  },
   toml: false,
   typescript: {
     overrides: {

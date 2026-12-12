@@ -1,21 +1,16 @@
-// RTK Pi extension — rewrites bash commands to use rtk for token savings.
-// Requires: rtk >= 0.23.0. Resolved from PATH, then Homebrew, so a thin
-// T3 PATH cannot disable it.
-//
-// Rewrite rules live in `rtk rewrite`. This file only removes truncation
-// pipes (`| head`, `| tail`, `2>&1 | tail`) that stop a rewrite from matching
-// and then discard rtk's summary. If rewrite finds nothing, the original
-// command runs unchanged.
-
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'
 
 import { isToolCallEventType } from '@earendil-works/pi-coding-agent'
 import { accessSync, constants } from 'node:fs'
-import { delimiter } from 'node:path'
+import { delimiter, isAbsolute } from 'node:path'
 import process from 'node:process'
 
 const REWRITE_TIMEOUT_MS = 2_000
+const REWRITE_DEFER_TO_HOST = 3
 const MIN_SUPPORTED_RTK_MINOR = 23
+const SIMPLE_COMMAND = /^[ \t]*[\w./-]+(?:[ \t]+[\w%+,./:=@-]+)*[ \t]*$/
+const CD_PREFIX = /^[ \t]*cd[ \t]+[~\w./-]+[ \t]*(?:&&|;)[ \t]*/
+const HEAD_OR_TAIL = /^[ \t]*(?:[\w./-]+\/)?(?:head|tail)(?:[ \t]|$)/
 
 function parseSemver(raw: string): [number, number, number] | null {
   const m = raw.trim().match(/(\d+)\.(\d+)\.(\d+)/)
@@ -25,10 +20,10 @@ function parseSemver(raw: string): [number, number, number] | null {
   return [Number.parseInt(m[1], 10), Number.parseInt(m[2], 10), Number.parseInt(m[3], 10)]
 }
 
-function findRtk(): string | null {
+function findRtk(): null | string {
   const dirs = (process.env.PATH ?? '').split(delimiter).filter(Boolean)
   const candidates = [
-    ...dirs.map((dir) => `${dir}/rtk`),
+    ...dirs.map((dir) => isAbsolute(dir) ? `${dir}/rtk` : `${process.cwd()}/${dir}/rtk`),
     '/opt/homebrew/bin/rtk',
     '/usr/local/bin/rtk'
   ]
@@ -43,31 +38,17 @@ function findRtk(): string | null {
   return null
 }
 
-// Truncation only. `| wc` and `| grep` stay: they change the result.
-export function stripTruncation(cmd: string): string {
-  return cmd
-    .replace(/\s*2>&1\s*\|\s*(?:head|tail)\b[^;&|]*/g, '')
-    .replace(/\s*\|\s*(?:head|tail)\b[^;&|]*/g, '')
-}
-
-function useAbsoluteRtk(rewritten: string, rtkBin: string): string {
-  return rewritten.replace(/(^|[\s;&|])rtk(?=\s)/g, `$1${rtkBin}`)
-}
-
 async function rewriteCommand(
   pi: ExtensionAPI,
   rtkBin: string,
   cmd: string,
   signal?: AbortSignal
 ): Promise<null | string> {
-  const result = await pi.exec(rtkBin, ['rewrite', cmd], {
+  const result = await pi.exec(rtkBin, ['rewrite', '--', cmd], {
     signal,
     timeout: REWRITE_TIMEOUT_MS
   })
-  if (result.killed) {
-    return null
-  }
-  if (result.code !== 0 && result.code !== 3) {
+  if (result.killed || (result.code !== 0 && result.code !== REWRITE_DEFER_TO_HOST)) {
     return null
   }
   return result.stdout.trim() || null
@@ -95,27 +76,29 @@ export default async function (pi: ExtensionAPI) {
     }
   }
 
+  const quotedRtkBin = `'${rtkBin.replaceAll('\'', '\'\\\'\'')}'`
   pi.on('tool_call', async (event, ctx) => {
     try {
-      if (!isToolCallEventType('bash', event)) {
+      if (!isToolCallEventType('bash', event) || process.env.RTK_DISABLED === '1') {
         return
       }
 
       const cmd = event.input.command
-      if (typeof cmd !== 'string' || cmd.trim() === '') {
+      const cdPrefix = cmd.match(CD_PREFIX)?.[0] ?? ''
+      const command = cmd.slice(cdPrefix.length)
+      if (!SIMPLE_COMMAND.test(command) || HEAD_OR_TAIL.test(command)) {
         return
       }
 
-      if (process.env.RTK_DISABLED === '1') {
+      const rewritten = await rewriteCommand(pi, rtkBin, cmd, ctx.signal)
+      const prefix = `${cdPrefix.trimStart()}rtk `
+      if (!rewritten || rewritten === cmd || !rewritten.startsWith(prefix)) {
         return
       }
-
-      const prepared = stripTruncation(cmd)
-      const rewritten = await rewriteCommand(pi, rtkBin, prepared, ctx.signal)
-      if (!rewritten || rewritten === cmd) {
-        return
+      const args = rewritten.slice(prefix.length)
+      if (SIMPLE_COMMAND.test(args)) {
+        event.input.command = `${cdPrefix}${quotedRtkBin} ${args}`
       }
-      event.input.command = useAbsoluteRtk(rewritten, rtkBin)
     } catch (err) {
       console.warn('[rtk] unexpected error in tool_call handler; passing through command', err)
     }
