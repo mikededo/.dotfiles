@@ -53,6 +53,9 @@
       "openai-codex/gpt-6.2-sol": {
         "reserveTokens": 300000
       },
+      "openai-codex/gpt-6.3-astra": {
+        "reserveTokens": 472000
+      },
       "opencode-go/gpt-5.6-luna": {
         "reserveTokens": 850000
       },
@@ -72,7 +75,6 @@
     "showTerminalProgress": true
   },
   "packages": [
-    "git:github.com/DietrichGebert/ponytail",
     "npm:@ff-labs/pi-fff",
     "npm:@sting8k/pi-vcc"
   ],

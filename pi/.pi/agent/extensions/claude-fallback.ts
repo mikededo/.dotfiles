@@ -4,12 +4,9 @@ import { readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
-// When Claude has no access (quota or auth), every Pi session, the lead and its T3 children, moves to Sol
-// and continues. The pause is shared through a file so new sessions start on Sol instead of failing first.
 const FALLBACK = { id: 'gpt-6.2-sol', provider: 'openai-codex' }
+const FALLBACK_NOTICE = `This Pi session switched from Claude to ${FALLBACK.provider}/${FALLBACK.id}.`
 const STATE = join(homedir(), '.pi', 'agent', 'claude-fallback.json')
-// shortcut: a fixed one-hour pause, then the next session probes Claude again (one failed run). Pi fires no
-// after_provider_response for Anthropic's 429, so its reset header is out of reach; read it if Pi ever exposes it.
 const PAUSE_MS = 60 * 60 * 1000
 // Errors left after Pi's own retries that mean "no access". Overloaded and invalid requests are not access problems.
 export const ACCESS_ERROR = /rate.?limit|usage.?limit|(?<!\d)(?:401|403|429)(?!\d)|authentication|oauth|credential|permission_error|billing|credit balance/i
@@ -47,8 +44,12 @@ export default function claudeFallback(pi: ExtensionAPI) {
 
   // Every run starts from an input: while Claude is paused, a Claude session moves to Sol before it spends a request.
   pi.on('input', async (_event, ctx) => {
-    if (ctx.model?.provider === 'anthropic' && Date.now() < pausedUntil()) {
-      await toSol(ctx, `paused until ${new Date(pausedUntil()).toLocaleTimeString()}`)
+    if (ctx.model?.provider !== 'anthropic') {
+      return
+    }
+    const until = pausedUntil()
+    if (Date.now() < until) {
+      await toSol(ctx, `paused until ${new Date(until).toLocaleTimeString()}`)
     }
   })
 
@@ -65,9 +66,9 @@ export default function claudeFallback(pi: ExtensionAPI) {
     if (!ACCESS_ERROR.test(error)) {
       return
     }
-    writeFileSync(STATE, JSON.stringify({ error: error.slice(0, 300), until: Date.now() + PAUSE_MS }))
-    if (await toSol(ctx, error.slice(0, 80))) {
-      pi.sendUserMessage(`Claude has no access (${error.slice(0, 200)}). This session now runs on ${FALLBACK.id}. Continue the task from where it stopped.`)
+    writeFileSync(STATE, JSON.stringify({ until: Date.now() + PAUSE_MS }))
+    if (await toSol(ctx, 'access error')) {
+      pi.sendUserMessage(`${FALLBACK_NOTICE} Continue the task from where it stopped.`)
     }
   })
 

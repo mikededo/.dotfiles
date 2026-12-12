@@ -13,6 +13,7 @@ import { dirname, join } from 'node:path'
 export const LOCK_FILE = join(homedir(), '.local/state/heavy-slot.lock')
 
 const FINLAI_CHECKOUT = /projects\/finlai\b/
+const WAIT_NOTICE_MS = 1000
 
 const HEAVY_COMMANDS = [
   /\bbun\s+run\b[^;&|\n]*?\s(?:quality|test(?::[\w-]+)?|build(?::[\w-]+)?|lint(?::fix)?|typecheck)(?=$|[\s;&|)])/,
@@ -60,12 +61,28 @@ export default function heavyQueue(pi: ExtensionAPI) {
     if (!isToolCallEventType('bash', event) || !needsSlot(ctx.cwd, event.input.command)) {
       return undefined
     }
-    const holder = await acquireSlot(ctx.signal)
-    if (!holder) {
-      return { block: true, reason: 'Aborted while waiting for the heavy-check slot.' }
+    const startedAt = performance.now()
+    let announcedWait = false
+    const waitNotice = ctx.hasUI
+      ? setTimeout(() => {
+          announcedWait = true
+          ctx.ui.notify('Waiting for the Finlai heavy-check slot.', 'info')
+        }, WAIT_NOTICE_MS)
+      : undefined
+    try {
+      const holder = await acquireSlot(ctx.signal)
+      if (!holder) {
+        return { block: true, reason: 'Aborted while waiting for the heavy-check slot.' }
+      }
+      held.set(event.toolCallId, holder)
+      return undefined
+    } finally {
+      clearTimeout(waitNotice)
+      if (announcedWait) {
+        const seconds = ((performance.now() - startedAt) / 1000).toFixed(1)
+        ctx.ui.notify(`Finlai heavy-check slot wait ended after ${seconds}s.`, 'info')
+      }
     }
-    held.set(event.toolCallId, holder)
-    return undefined
   })
 
   pi.on('tool_execution_end', (event) => {
