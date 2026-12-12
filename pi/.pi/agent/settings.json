@@ -1,7 +1,7 @@
 {
   "theme": "pi-theme",
-  "defaultProvider": "anthropic",
-  "defaultModel": "claude-opus-5-5",
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.3-astra",
   "defaultThinkingLevel": "high",
   "compaction": {
     "modelOverrides": {
@@ -83,6 +83,7 @@
   "lastChangelogVersion": "1.7.0",
   "tuiMode": "fullscreen",
   "enabledModels": [
+    "openai-codex/gpt-6.3-astra",
     "openai-codex/gpt-6-astra",
     "openai-codex/gpt-6-luna",
     "openai-codex/gpt-6.1-sol",

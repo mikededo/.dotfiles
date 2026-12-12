@@ -177,7 +177,13 @@
   },
   "defaultModelSelection": {
     "instanceId": "pi",
-    "model": "anthropic/claude-opus-5-5"
+    "model": "openai-codex/gpt-6.3-astra",
+    "options": [
+      {
+        "id": "thinking",
+        "value": "high"
+      }
+    ]
   },
   "projectSettingsOverrides": {
     "e1502720-12f6-4ef3-aad5-92c9ed0a5fb3": {
