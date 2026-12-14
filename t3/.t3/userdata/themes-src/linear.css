@@ -79,6 +79,12 @@ strong, b, .chat-markdown strong { font-weight: var(--font-weight-semibold) !imp
 :is([data-slot="menu-popup"], [data-slot="popover-popup"]:not(.bg-transparent), [data-slot="preview-card-popup"], [data-slot="tooltip-popup"], [data-slot="autocomplete-popup"], [data-slot="combobox-positioner"] > span, [data-slot="toast-popup"], .dropdown-glass:not([data-thread-details-card])) { background: var(--popover); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--popup-shadow); backdrop-filter: none; }
 :is([data-slot="menu-popup"], [data-slot="popover-popup"], [data-slot="preview-card-popup"], [data-slot="tooltip-popup"], [data-slot="autocomplete-popup"], [data-slot="combobox-positioner"] > span, [data-slot="toast-popup"], .dropdown-glass:not([data-thread-details-card]))::before { display: none; }
 [data-slot="menu-popup"] [data-variant="destructive"][data-highlighted] { background-color: var(--error-surface); }
+/* text-selection toolbar (Cite / Ask in side chat): popup recipe, with radius-md buttons nested inside the radius-lg surface instead of pills */
+body > [role="toolbar"].fixed:has(> [data-slot="button"]) {
+  background: var(--popover);
+  box-shadow: var(--popup-shadow);
+  & > [data-slot="button"], & > [data-slot="button"]::before { border-radius: var(--radius-md); }
+}
 :is([data-slot="dialog-footer"], [data-slot="alert-dialog-footer"]) { background-color: transparent; border-top-color: transparent; }
 
 /* ---------- layout: inset panel, rail, top-right controls ---------- */
@@ -268,7 +274,6 @@ li[data-thread-item] + [data-testid="sidebar-pinned-divider"]:empty:has(+ [data-
       grid-row: 1;
       grid-column: 2;
       justify-self: end;
-      gap: 0;
       & > div { display: none; }
     }
   }
@@ -424,7 +429,11 @@ div.col-span-2.px-4.pb-2:has(> [data-slot="alert"]) { padding-top: 0.25rem; padd
 
 /* ---------- composer ---------- */
 /* uniform controls, flat send/stop, cleaner spacing inside the model pill */
-[data-chat-composer-stack="true"] div[aria-hidden="true"][class*="safe-area-inset-bottom"] { height: calc(env(safe-area-inset-bottom) + 0.625rem); }
+/* opaque card + checkout/ref row + bottom spacer, so timeline text scrolling under the composer doesn't peek out around the card corners or below it */
+[data-chat-composer-stack="true"] > div.relative.z-10 {
+  & > div.relative, & > div[aria-hidden="true"][class*="safe-area-inset-bottom"] { background: var(--background); }
+  & > div[aria-hidden="true"][class*="safe-area-inset-bottom"] { height: calc(env(safe-area-inset-bottom) + 0.625rem); }
+}
 [data-slot="composer-context-strip"] { padding-inline-end: 0.125rem; }
 [data-chat-composer-footer="true"] {
   --composer-bar-h: 2rem;
@@ -445,6 +454,10 @@ div.col-span-2.px-4.pb-2:has(> [data-slot="alert"]) { padding-top: 0.25rem; padd
     &:hover { scale: 1; }
     &:active:not(:disabled) { scale: 0.97; }
   }
+  /* joined mic + send pill: the mic is size-9/sm:size-8 and would stretch the pill past the other controls */
+  & [data-composer-joined-actions] :is(button[class~="sm:size-8"], button[class~="sm:h-8"][class~="sm:w-8"]) { width: var(--composer-bar-h); height: var(--composer-bar-h); }
+  /* send arrow is a custom 14px svg with a 1.8 stroke (~1.8px, too heavy); scaled to sit closer to the lucide mic, ~1.55px stroke */
+  & button svg[viewBox="0 0 14 14"] { width: 1.125rem; height: 1.125rem; & path { stroke-width: 1.2; } }
   & [data-chat-provider-model-picker="true"] {
     & > span { gap: 0.5rem; }
     & [data-chat-provider-model-picker-icon] svg { margin-inline: 0; }
@@ -478,10 +491,35 @@ div.col-span-2.px-4.pb-2:has(> [data-slot="alert"]) { padding-top: 0.25rem; padd
     & > [class~="self-start"]:not(:has(+ [class~="flex-col"])) { align-self: center; padding-top: 0; }
     &:is([data-highlighted], [data-highlighted][data-selected]) { background-color: var(--lin-hover); }
   }
-  & [data-slot="command-shortcut"] { display: inline-flex; align-items: center; justify-content: center; height: 1.25rem; min-width: 1.25rem; padding-inline: .3125rem; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 11px; letter-spacing: .15em; text-indent: .15em; color: var(--muted-foreground); }
+  /* the shortcut is a kbd-group with one kbd per key: style each key as the keycap, not the group */
+  & [data-slot="command-shortcut"] {
+    gap: 0.25rem;
+    & > [data-slot="kbd"] { height: 1.25rem; min-width: 1.25rem; padding-inline: .3125rem; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 11px; color: var(--muted-foreground); }
+  }
   & [data-slot="command-footer"] { display: none; }
 }
 .dark [data-command-palette] { box-shadow: 0 16px 70px rgb(0 0 0 / 50%); }
+
+/* ---------- subagent rows ---------- */
+/* single line: title, then status/progress truncating first, elapsed time and chevron */
+[data-v2-item-type="subagent"] {
+  padding-block: 0.25rem;
+  & > span.min-w-0.flex-1 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    & > span:first-child { flex: 0 1 auto; min-width: 0; }
+    & > span:last-child {
+      flex: 1 1 0;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      line-height: inherit;
+      & > * { display: inline; }
+    }
+  }
+}
 
 /* ---------- PR timeline ---------- */
 /* Linear activity layout: off-white canvas, full-width comment cards, compact single-line commits/events, no vertical rail.

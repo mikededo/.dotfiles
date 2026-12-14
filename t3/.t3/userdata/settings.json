@@ -19,6 +19,10 @@
     {
       "provider": "pi",
       "model": "opencode-go/deepseek-v4.1-flash"
+    },
+    {
+      "provider": "pi",
+      "model": "openai-codex/gpt-6.3-astra"
     }
   ],
   "providerModelPreferences": {
@@ -201,12 +205,13 @@
     }
   },
   "projectSettingsFolded": true,
+  "providerDisplayNamesMigrated": true,
+  "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
   "autoResumeLimitedThreads": true,
-  "promptSuggestionsEnabled": true,
   "sidebarAutoSettleOnMerge": false,
   "defaultTheme": "linear",
-  "defaultThemeSetAt": "2026-12-03T11:39:04.928Z",
+  "defaultThemeSetAt": "2026-12-12T09:26:44.787Z",
   "defaultThreadEnvMode": "local",
   "addProjectBaseDirectory": "~/Documents",
   "textGenerationModelSelection": {
