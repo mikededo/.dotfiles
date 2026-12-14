@@ -80,7 +80,7 @@
   ],
   "editorPaddingX": 0,
   "quietStartup": true,
-  "lastChangelogVersion": "1.7.0",
+  "lastChangelogVersion": "1.10.0",
   "tuiMode": "fullscreen",
   "enabledModels": [
     "openai-codex/gpt-6.3-astra",
@@ -100,6 +100,7 @@
   },
   "fullscreenExitOutput": "transcript",
   "extensionChangelogVersions": {
-    "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.12.1"
-  }
+    "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.13.1"
+  },
+  "radiusIntroShown": true
 }
