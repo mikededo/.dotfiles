@@ -1,7 +1,7 @@
 {
   "theme": "pi-theme",
-  "defaultProvider": "openai-codex",
-  "defaultModel": "gpt-6.3-astra",
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "high",
   "compaction": {
     "modelOverrides": {
