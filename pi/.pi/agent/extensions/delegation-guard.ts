@@ -4,7 +4,7 @@ import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'
 const ALLOWED_ON_CURSOR = /gemini|auto/i
 const ASKS_FOR_PR = /\b(abr\w*|abre|open\w*|crea\w*|create\w*) (una |la |las |a |the |its |su |sus )?(draft )?(PRs?|pull requests?)\b|gh pr create/i
 const ASSIGNS_PR = /--assignee @me|--add-assignee @me/
-const RUNS_AGENTS = /delegate_task|sub-?orquest|sub-?orchestr|lanza(r)? (tus |sus )?(propios )?agentes|launch (your own )?agents/i
+const RUNS_AGENTS = /delegate_task|(?<![\w/-])sub-?(?:orquest|orchestr)(?![\w-]*\/)|lanza(r)? (tus |sus )?(propios )?agentes|launch (your own )?agents/i
 const VAULT_ORCHESTRATION = 'workflows/orchestration.md'
 
 type DelegateInput = { target?: { providerInstanceId?: string; model?: string }; task?: string }
