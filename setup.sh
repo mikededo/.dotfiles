@@ -20,9 +20,11 @@ packages=(
   git
   revdiff
   jj
+  launchd
   mcp
   nvim
   pi
+  spaceman
   starship
   t3
   tmux

@@ -1,0 +1,48 @@
+version = 1
+
+[shortcuts]
+
+[shortcuts.bindings]
+"ctrl+shift+h" = "move-direction left"
+"ctrl+shift+l" = "move-direction right"
+"ctrl+shift+k" = "move-direction up"
+"ctrl+shift+j" = "move-direction down"
+"ctrl+shift+m" = "fullscreen"
+"ctrl+shift+d" = "resize width 853"
+"ctrl+shift+t" = "resize width 1707"
+
+[[rules]]
+bundle_id = "com.t3tools.t3code"
+action = "route"
+workspace = 1
+
+[[rules]]
+bundle_id = "net.imput.helium"
+action = "route"
+workspace = 1
+
+[[rules]]
+bundle_id = "dev.pencil.desktop"
+action = "route"
+workspace = 6
+
+[[rules]]
+bundle_id = "com.linear"
+action = "route"
+workspace = 6
+
+[[rules]]
+bundle_id = "com.apple.ActivityMonitor"
+action = "float"
+
+[[rules]]
+bundle_id = "com.apple.finder"
+action = "float"
+
+[settings]
+hud_style = "layouts"
+mouse_follows_focus = "display"
+update_channel = "dev"
+
+[labs]
+activity = true
