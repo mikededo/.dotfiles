@@ -42,6 +42,13 @@
         "mcp"
       ],
       "description": "Drive my real Chrome browser"
+    },
+    "paper": {
+      "command": "/Users/mikededo/.paper/bin/paper",
+      "args": [
+        "mcp"
+      ],
+      "description": "Read and edit Paper (paper.design) design files"
     }
   }
 }
