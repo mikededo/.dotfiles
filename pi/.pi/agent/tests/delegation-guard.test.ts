@@ -3,8 +3,13 @@ import { test } from 'node:test'
 
 import { delegationProblem } from '../extensions/delegation-guard.ts'
 
-test('native targets still require complete briefs', () => {
-  for (const providerInstanceId of ['codex', 'claudeAgent']) {
+test('delegating to Claude cannot bypass the Pi quota pause', () => {
+  const target = { model: 'claude-opus-5-5', providerInstanceId: 'claudeAgent' }
+  assert.match(delegationProblem({ target }) ?? '', /quota pause/)
+})
+
+test('Codex and Pi targets still require complete briefs', () => {
+  for (const providerInstanceId of ['codex', 'pi']) {
     const target = { providerInstanceId }
     assert.equal(delegationProblem({ target, task: 'Review the diff' }), undefined)
     assert.match(delegationProblem({ target, task: 'Open a PR' }) ?? '', /assignee/)

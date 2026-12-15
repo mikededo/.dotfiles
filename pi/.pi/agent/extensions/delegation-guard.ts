@@ -1,7 +1,7 @@
 import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'
 
 // Vault rules that children never see, enforced at the tool call: workflows/orchestration.md and memory/MEMORY.md.
-const ALLOWED_PROVIDERS = new Set(['claudeAgent', 'codex', 'pi'])
+const ALLOWED_PROVIDERS = new Set(['codex', 'pi'])
 const ALLOWED_ON_CURSOR = /gemini|auto/i
 const ASKS_FOR_PR = /\b(abr\w*|abre|open\w*|crea\w*|create\w*) (una |la |las |a |the |its |su |sus )?(draft )?(PRs?|pull requests?)\b|gh pr create/i
 const ASSIGNS_PR = /--assignee @me|--add-assignee @me/
@@ -12,6 +12,9 @@ type DelegateInput = { target?: { providerInstanceId?: string; model?: string };
 
 export function delegationProblem({ target, task = '' }: DelegateInput) {
   const provider = target?.providerInstanceId
+  if (provider === 'claudeAgent') {
+    return 'Delegate Claude models through Pi so the shared quota pause is enforced.'
+  }
   if (provider && !ALLOWED_PROVIDERS.has(provider) && !(provider === 'cursor' && ALLOWED_ON_CURSOR.test(target?.model ?? ''))) {
     return `Unsupported delegation provider "${provider}". Check workflows/orchestration.md for allowed targets.`
   }
