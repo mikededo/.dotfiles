@@ -1,10 +1,9 @@
 ## Personal vault
 
-Use `~/Documents/personal/vault/` as the root for the paths below.
+Resolve the paths below from `~/Documents/personal/vault/`.
 
-- Start with `AGENTS.md`. A subagent with a self-contained brief skips general startup unless its brief asks for it. Subagents still follow the coding, model and handoff rules below.
-- Before writing or reviewing code, read `principles/coding-style.md` unless the task is for Restream, which uses only its repo's coding rules.
-- If you are DeepSeek, read `principles/models/deepseek.md`.
-- Before delegating, read `workflows/orchestration.md`. Assign every PR you open to me (`gh pr create --assignee @me`) and verify the assignee.
-- When I correct you, choose between options or express a preference that changes future tasks, record it this turn per `workflows/memory.md`. Keep one-off decisions with the task.
-- Publish vault changes to `main` unless I request a branch or PR. Elsewhere commit only when asked or when the project's rules say so.
+- Lead: start with `AGENTS.md`. Record corrections and preferences that apply to future tasks this turn per `workflows/memory.md`. Publish vault changes to main unless I request a branch or PR. Elsewhere commit only when asked or when the project's rules say so.
+- Subagents: follow your brief instead of general startup. Report memory candidates to the lead; never publish memory yourself.
+- Before writing or reviewing code, read `principles/coding-style.md` once, except for Restream, which uses only its repo's coding rules. Never send Restream data to OpenCode Go, including through tools or delegates.
+- DeepSeek: read `principles/models/deepseek.md`. Finlai: prefix heavy checks with `lockf -k ~/.local/state/heavy-slot.lock`.
+- Before delegating, read `workflows/orchestration.md`. Before opening a PR, read `principles/writing.md#pull-requests`, assign it to me and verify the assignee.

@@ -23,7 +23,7 @@ packages=(
   launchd
   mcp
   nvim
-  pi
+  opencode
   spaceman
   starship
   t3
