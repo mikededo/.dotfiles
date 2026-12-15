@@ -3,6 +3,7 @@
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "high",
+  "cacheWarming": "streaming",
   "compaction": {
     "modelOverrides": {
       "anthropic/claude-opus-5-5": {
