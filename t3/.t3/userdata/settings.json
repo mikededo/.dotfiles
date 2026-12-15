@@ -145,7 +145,7 @@
   "providerDisplayNamesMigrated": true,
   "githubStarPromptDismissed": true,
   "idleCompaction": "onReturn",
-  "autoResumeLimitedThreads": true,
+  "autoResumeLimitedThreads": false,
   "sidebarAutoSettleOnMerge": false,
   "defaultTheme": "linear",
   "defaultThemeSetAt": "2026-12-12T09:26:44.787Z",
@@ -197,7 +197,7 @@
     },
     "opencode": {
       "driver": "opencode",
-      "enabled": true,
+      "enabled": false,
       "usageAccess": "allowed"
     }
   }
