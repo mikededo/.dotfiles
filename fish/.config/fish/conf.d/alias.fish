@@ -19,6 +19,7 @@ alias ghostconfig="nvim $HOME/.config/ghostty/config"
 alias gitconfig="nvim $HOME/.gitconfig"
 alias jjconfig="nvim $HOME/.config/jj/config.toml"
 alias nvimdir="cd $HOME/.dotfiles/nvim/.config/nvim/"
+alias pidir="cd $HOME/.dotfiles/pi/.pi/agent"
 alias starshipconfig="nvim $HOME/.config/starship.toml"
 alias tmuxconfig="nvim $HOME/.config/tmux/tmux.conf"
 alias wezconfig="nvim $HOME/.config/wezterm/wezterm.lua"
@@ -144,3 +145,12 @@ alias refactor="_semm_commit refactor"
 alias docs="_semm_commit docs"
 alias ctest="_semm_commit test"
 alias ci="_semm_commit ci"
+
+# pi
+abbr pu 'pi update'
+abbr pue 'pi update --extensions'
+abbr pua 'pi update --all'
+abbr pc 'pi -c'
+# quick questions: qq = no thinking, qm = medium thinking
+abbr qq 'pi --model anthropic/claude-haiku-5-5 --thinking off -p'
+abbr qm 'pi --model anthropic/claude-haiku-5-5 --thinking medium -p'

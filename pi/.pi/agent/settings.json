@@ -1,0 +1,106 @@
+{
+  "theme": "pi-theme",
+  "defaultProvider": "anthropic",
+  "defaultModel": "claude-opus-5-5",
+  "defaultThinkingLevel": "high",
+  "compaction": {
+    "modelOverrides": {
+      "anthropic/claude-opus-5-5": {
+        "reserveTokens": 600000
+      },
+      "anthropic/claude-fable-5": {
+        "reserveTokens": 572000
+      },
+      "anthropic/claude-fable-5-2": {
+        "reserveTokens": 572000
+      },
+      "anthropic/claude-fable-5-1": {
+        "reserveTokens": 572000
+      },
+      "anthropic/claude-sonnet-5-5": {
+        "reserveTokens": 600000
+      },
+      "anthropic/claude-haiku-5-5": {
+        "reserveTokens": 800000
+      },
+      "openai-codex/gpt-5.6-luna": {
+        "reserveTokens": 72000
+      },
+      "openai-codex/gpt-5.6-sol": {
+        "reserveTokens": 72000
+      },
+      "openai-codex/gpt-5.6-terra": {
+        "reserveTokens": 72000
+      },
+      "openai-codex/gpt-6-astra": {
+        "reserveTokens": 72000
+      },
+      "openai-codex/gpt-6-luna": {
+        "reserveTokens": 72000
+      },
+      "openai-codex/gpt-6-sol": {
+        "reserveTokens": 72000
+      },
+      "openai-codex/gpt-6.2-astra": {
+        "reserveTokens": 72000
+      },
+      "openai-codex/gpt-6.1-sol": {
+        "reserveTokens": 300000
+      },
+      "openai-codex/gpt-6.1-terra": {
+        "reserveTokens": 300000
+      },
+      "openai-codex/gpt-6.2-sol": {
+        "reserveTokens": 300000
+      },
+      "openai-codex/gpt-6.3-astra": {
+        "reserveTokens": 472000
+      },
+      "opencode-go/gpt-5.6-luna": {
+        "reserveTokens": 850000
+      },
+      "opencode-go/gpt-6-luna": {
+        "reserveTokens": 850000
+      },
+      "xai/grok-4.7": {
+        "reserveTokens": 300000
+      }
+    }
+  },
+  "defaultTools": [
+    "+codemode",
+    "+tool_search"
+  ],
+  "terminal": {
+    "showTerminalProgress": true
+  },
+  "packages": [
+    "npm:@ff-labs/pi-fff",
+    "npm:@sting8k/pi-vcc"
+  ],
+  "editorPaddingX": 0,
+  "quietStartup": true,
+  "lastChangelogVersion": "1.10.0",
+  "tuiMode": "fullscreen",
+  "enabledModels": [
+    "openai-codex/gpt-6.3-astra",
+    "openai-codex/gpt-6-astra",
+    "openai-codex/gpt-6-luna",
+    "openai-codex/gpt-6.1-sol",
+    "anthropic/claude-opus-5-5",
+    "anthropic/claude-haiku-5-5"
+  ],
+  "hideThinkingBlock": true,
+  "deviceId": "3ef1de87-ea6a-455f-b7e1-6a50a64a5026",
+  "steeringMode": "one-at-a-time",
+  "followUpMode": "all",
+  "doubleEscapeAction": "tree",
+  "warnings": {
+    "anthropicExtraUsage": false
+  },
+  "fullscreenExitOutput": "transcript",
+  "extensionChangelogVersions": {
+    "{\"source\":\"npm:@sting8k/pi-vcc\",\"scope\":\"user\"}": "0.13.1"
+  },
+  "radiusIntroShown": true
+}
