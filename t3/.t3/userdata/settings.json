@@ -215,12 +215,12 @@
   "defaultThreadEnvMode": "local",
   "addProjectBaseDirectory": "~/Documents",
   "textGenerationModelSelection": {
-    "instanceId": "pi",
-    "model": "openai-codex/gpt-6.2-sol",
+    "instanceId": "cursor",
+    "model": "auto-smart",
     "options": [
       {
-        "id": "thinking",
-        "value": "low"
+        "id": "optimize_for",
+        "value": "cost"
       }
     ]
   },
