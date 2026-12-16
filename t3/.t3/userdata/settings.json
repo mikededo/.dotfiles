@@ -215,12 +215,12 @@
   "defaultThreadEnvMode": "local",
   "addProjectBaseDirectory": "~/Documents",
   "textGenerationModelSelection": {
-    "instanceId": "pi",
-    "model": "opencode-go/deepseek-v4.1-flash",
+    "instanceId": "cursor",
+    "model": "auto-smart",
     "options": [
       {
-        "id": "thinking",
-        "value": "low"
+        "id": "optimize_for",
+        "value": "cost"
       }
     ]
   },

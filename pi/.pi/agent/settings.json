@@ -3,16 +3,17 @@
   "defaultProvider": "anthropic",
   "defaultModel": "claude-opus-5-5",
   "defaultThinkingLevel": "high",
+  "cacheWarming": "streaming",
   "compaction": {
     "modelOverrides": {
       "anthropic/claude-opus-5-5": {
-        "reserveTokens": 600000
+        "reserveTokens": 750000
       },
       "anthropic/claude-fable-5": {
         "reserveTokens": 572000
       },
       "anthropic/claude-fable-5-2": {
-        "reserveTokens": 572000
+        "reserveTokens": 750000
       },
       "anthropic/claude-fable-5-1": {
         "reserveTokens": 572000
@@ -54,7 +55,7 @@
         "reserveTokens": 300000
       },
       "openai-codex/gpt-6.3-astra": {
-        "reserveTokens": 472000
+        "reserveTokens": 622000
       },
       "opencode-go/gpt-5.6-luna": {
         "reserveTokens": 850000
