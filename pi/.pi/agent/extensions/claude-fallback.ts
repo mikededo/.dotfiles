@@ -11,31 +11,7 @@ const ORIGINAL_PROVIDER = Symbol.for('mikededo.claude-fallback.original')
 const LOCAL_BLOCK = 'Pi blocked Claude before sending'
 const FALLBACKS = ['gpt-6.2-sol', 'gpt-6.3-astra']
 const ACCESS_PAUSE_MS = 60 * 60 * 1000
-const WARNING_PERCENT = 90
-const LIMIT_PERCENT = 100
 const ACCESS_ERROR = /rate.?limit|usage.?limit|(?<!\d)(?:401|403|429)(?!\d)|authentication|oauth|credential|permission_error|billing|credit balance/i
-
-function claudeLimits(stdout: string) {
-  const report = JSON.parse(stdout)
-  const plan = report.plans?.find((item: { plan: string }) => item.plan === 'claude')
-  const rows: unknown = plan?.limits
-  if (report.schema_version !== 1 || plan?.error || !Array.isArray(rows)) {
-    throw new Error('Missing Claude usage')
-  }
-  const limits = rows.map((row: Record<string, unknown>) => {
-    const { kind, model, resets_at: reset, used_percent: percent } = row
-    if (typeof kind !== 'string' || (model !== null && typeof model !== 'string') || typeof percent !== 'number' || !Number.isFinite(percent) || percent < 0) {
-      throw new Error('Invalid Claude usage')
-    }
-    return { kind, model, percent, until: typeof reset === 'string' ? Date.parse(reset) : 0 }
-  })
-  for (const kind of ['session', 'weekly']) {
-    if (!limits.some((limit) => limit.kind === kind && limit.model === null)) {
-      throw new Error('Incomplete Claude usage')
-    }
-  }
-  return limits
-}
 
 function lastAssistant(ctx: ExtensionContext) {
   const branch = ctx.sessionManager.getBranch()
@@ -49,8 +25,6 @@ function lastAssistant(ctx: ExtensionContext) {
 
 export default function claudeFallback(pi: ExtensionAPI) {
   const state = join(homedir(), '.pi', 'agent', 'claude-fallback.json')
-  const lim = join(homedir(), '.cargo', 'bin', 'lim')
-  const warned = new Set<string>()
 
   function pausedUntil(): number {
     try {
@@ -70,57 +44,13 @@ export default function claudeFallback(pi: ExtensionAPI) {
       writeFileSync(pending, JSON.stringify({ until }), { mode: 0o600 })
       renameSync(pending, state)
     } catch {
-      ctx.ui.notify('Could not save the Claude pause. Other sessions must check usage independently.', 'warning')
+      ctx.ui.notify('Could not save the Claude pause. Other sessions will not see it.', 'warning')
     }
   }
 
   function sharedPause() {
     const until = pausedUntil()
     return until > Date.now() ? `paused until ${new Date(until).toLocaleString()}` : undefined
-  }
-
-  async function blockReason(ctx: ExtensionContext, fixedModel?: ExtensionContext['model']): Promise<string | undefined> {
-    if ((fixedModel ?? ctx.model)?.provider !== 'anthropic') {
-      return
-    }
-    const paused = sharedPause()
-    if (paused) {
-      return paused
-    }
-    try {
-      const result = await pi.exec(lim, ['dev', 'usage', '--json'], { cwd: homedir(), timeout: 6000 })
-      const model = fixedModel ?? ctx.model
-      if (model?.provider !== 'anthropic') {
-        return
-      }
-      if (result.code !== 0 || result.killed) {
-        return 'usage check failed'
-      }
-      const limits = claudeLimits(result.stdout)
-      const blocked = []
-      for (const limit of limits) {
-        if (limit.model && !model.id.toLowerCase().includes(limit.model.toLowerCase())) {
-          continue
-        }
-        const name = limit.model ? `${limit.model} ${limit.kind}` : limit.kind
-        const reset = limit.until > Date.now() ? ` until ${new Date(limit.until).toLocaleString()}` : ''
-        if (limit.percent >= LIMIT_PERCENT) {
-          if (!limit.model) {
-            pause(limit.until, ctx)
-          }
-          blocked.push(`${name} exhausted${reset}`)
-        } else if (limit.percent >= WARNING_PERCENT) {
-          const key = `${name}:${limit.until}`
-          if (!warned.has(key)) {
-            warned.add(key)
-            ctx.ui.notify(`Claude ${name}: ${limit.percent}% used${reset}`, 'warning')
-          }
-        }
-      }
-      return blocked.join(', ') || sharedPause()
-    } catch {
-      return 'cannot verify subscription usage'
-    }
   }
 
   async function switchModel(ctx: ExtensionContext, reason: string) {
@@ -143,10 +73,10 @@ export default function claudeFallback(pi: ExtensionAPI) {
     const original = current[ORIGINAL_PROVIDER] ?? current
 
     function guardedFetch(model: ChatModel, send = globalThis.fetch): typeof fetch {
-      return async (input, init) => {
-        const reason = await blockReason(ctx, model)
+      return (input, init) => {
+        const reason = sharedPause()
         if (reason) {
-          return Response.json({ error: { message: `${LOCAL_BLOCK} ${model.id}: ${reason}` } }, { status: 400 })
+          return Promise.resolve(Response.json({ error: { message: `${LOCAL_BLOCK} ${model.id}: ${reason}` } }, { status: 400 }))
         }
         return send(input, init)
       }
@@ -176,16 +106,13 @@ export default function claudeFallback(pi: ExtensionAPI) {
   })
 
   async function ensureAvailable(ctx: ExtensionContext) {
-    const reason = await blockReason(ctx)
-    return !reason || ctx.model?.provider !== 'anthropic' || Boolean(await switchModel(ctx, reason))
+    const reason = ctx.model?.provider === 'anthropic' ? sharedPause() : undefined
+    return !reason || Boolean(await switchModel(ctx, reason))
   }
 
   // Pi confirms the requested model after this hook, even if a handler changes it.
-  pi.on('model_select', async (event, ctx) => {
-    if (event.model.provider !== 'anthropic') {
-      return
-    }
-    const reason = await blockReason(ctx, event.model)
+  pi.on('model_select', (event, ctx) => {
+    const reason = event.model.provider === 'anthropic' ? sharedPause() : undefined
     if (reason && ctx.model === event.model) {
       ctx.ui.notify(`Claude unavailable (${reason}). Pi will try Sol or Astra before sending.`, 'warning')
     }
@@ -204,26 +131,20 @@ export default function claudeFallback(pi: ExtensionAPI) {
 
   // Pi snapshots the compaction model before the hook, unlike tree navigation.
   pi.on('session_before_compact', async (_event, ctx) => {
-    const model = ctx.model
-    if (model?.provider !== 'anthropic') {
-      return
-    }
-    const reason = await blockReason(ctx, model)
+    const reason = ctx.model?.provider === 'anthropic' ? sharedPause() : undefined
     if (reason) {
-      if (ctx.model === model) {
-        await switchModel(ctx, reason)
-      }
+      await switchModel(ctx, reason)
       return { cancel: true }
     }
   })
   pi.on('session_compact_failed', async (event, ctx) => {
     const model = ctx.model
     if (!event.aborted && model?.provider === 'anthropic' && event.errorMessage?.includes(`${LOCAL_BLOCK} ${model.id}:`)) {
-      await switchModel(ctx, 'quota check during compaction')
+      await switchModel(ctx, 'Claude pause during compaction')
     }
   })
-  pi.on('cache_warming_decision', async (event, ctx) => {
-    if (event.action === 'warm' && await blockReason(ctx)) {
+  pi.on('cache_warming_decision', (event, ctx) => {
+    if (event.action === 'warm' && ctx.model?.provider === 'anthropic' && sharedPause()) {
       return { action: 'stop' }
     }
   })
@@ -244,22 +165,22 @@ export default function claudeFallback(pi: ExtensionAPI) {
       }
       pause(Date.now() + ACCESS_PAUSE_MS, ctx)
     }
-    const id = await switchModel(ctx, blocked ? 'quota check' : 'access error')
+    const id = await switchModel(ctx, blocked ? 'shared pause' : 'access error')
     if (id) {
       pi.sendUserMessage(`This Pi session switched from Claude to openai-codex/${id}. Continue the task from where it stopped.`)
     }
   })
 
   pi.registerCommand('claude-fallback', {
-    description: 'Show the shared Claude pause or clear it with off. Quota checks stay enabled.',
+    description: 'Show the shared Claude pause or clear it with off.',
     handler: async (args, ctx) => {
       if (args.trim() === 'off') {
         rmSync(state, { force: true })
-        ctx.ui.notify('Claude pause cleared. Usage will be checked before the next request.', 'info')
+        ctx.ui.notify('Claude pause cleared.', 'info')
         return
       }
       const paused = sharedPause()
-      ctx.ui.notify(paused ? `Claude ${paused}` : 'No shared pause. Claude usage is checked before each turn.', 'info')
+      ctx.ui.notify(paused ? `Claude ${paused}` : 'No shared Claude pause.', 'info')
     }
   })
 }
