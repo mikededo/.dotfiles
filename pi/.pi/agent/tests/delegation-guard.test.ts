@@ -25,3 +25,8 @@ test('native delegation does not open unguarded OpenCode or arbitrary Cursor mod
     assert.ok(delegationProblem({ target: { model: 'deepseek', providerInstanceId } }))
   }
 })
+
+test('Cursor accepts Grok 4.7 but not other Grok versions', () => {
+  assert.equal(delegationProblem({ target: { model: 'grok-4.7', providerInstanceId: 'cursor' } }), undefined)
+  assert.ok(delegationProblem({ target: { model: 'grok-4.6', providerInstanceId: 'cursor' } }))
+})
