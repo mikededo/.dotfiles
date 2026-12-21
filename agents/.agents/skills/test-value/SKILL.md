@@ -1,34 +1,57 @@
 ---
 name: test-value
-description: Test value gate for writing, updating, deleting, or auditing tests. Invoke whenever writing, changing, reviewing or cleaning tests. Identify a behavior owner, prove distinct regression risk, and justify deletions against keeper coverage.
+description: Decide which tests to add, keep, fix, merge or delete. Use when writing, changing, reviewing or auditing tests.
 ---
 
 # Test value
 
-## Ownership
+Every test protects a distinct, ongoing contract. The **keeper** is the test at the strongest practical boundary that exercises the real logic for that contract. Utility and store inputs and outputs are behavior; a component test that mocks them is not their keeper. Repo test rules override this skill.
 
-Before changing a test, read its assertions, production entry point, non-test callers, sibling tests, and relevant history. State the behavior or independent contract, a credible regression that would fail this test, and the **keeper**: the strongest practical boundary that exercises the real logic. Inputs and outputs of a utility or store are behavior; rendering a component is not automatically stronger, especially if its dependencies are mocked. Keep separate tests for independent risks such as transport, serialization, persistence, timing, accessibility, or vendor compatibility.
+## Choose the mode
 
-## Writing or updating
+- **Write:** adding or changing tests as part of a code change. Follow [Write](#write).
+- **Diff review:** judging the tests a branch, PR or working copy adds or changes. Each one must justify staying. Follow [Decide](#decide), then [Report](#report).
+- **Subsystem audit:** judging a whole suite, feature or package. Read [AUDIT.md](AUDIT.md) first.
 
-1. Name the observable outcome and a regression the assertion would catch. For a bug, prove it fails on the old behavior for the intended reason when practical.
-2. Check whether an existing keeper already catches that regression. Extend its case rather than replay the same path at another layer. Assert user-visible effects or external contracts, not private call sequences or values computed by the subject under test.
-3. Use realistic boundaries and minimal fakes. A mock must not implement the behavior being asserted; a component test that mocks the affected utility is not a replacement for its test. Pin fixture bytes, vendor identities, or request shapes only when those exact values are the contract. Keep tests that protect real edge cases; their number alone is not a code smell.
-4. Avoid production exports, flags, wrappers, or injection points needed only by a test. A new test is ready when its failure mode is distinct and its owner is clear.
+A request to review or audit is report-only. A request to clean up, fix or implement also applies the proven decisions; deferred tests stay.
 
-## Auditing and deleting
+## Write
 
-Inventory all owned suites, including cases outside the feature folder. Establish pass/fail/blocked baseline **before** judging value; a suite that cannot load is unverified, not low-value. For a subsystem-wide audit, give every declaration (or table row when rows differ) one mark:
+1. Decide whether a test is needed. Business logic and critical flows always have one. Anything else needs a named regression that types cannot prevent. "No test" is a valid outcome: say why.
+2. Read the production entry point, its callers and sibling tests. If a keeper exists, extend it; otherwise add one test at the boundary that owns the behavior.
+3. Assert user-visible effects or external contracts, with expected values from an independent source: a literal, a worked example or the spec. Pin exact bytes, IDs or request shapes only when they are the contract.
+4. Use real logic and fake only external adapters. A fake must not implement the behavior being asserted. Fix the clock and restore global state.
+5. Test through the caller when practical. A pure rule may be exported from its module for a direct test if the caller would need unrelated setup, without widening the package's public API. Add no other production code only for tests.
+6. For a bug, show the test fails on the old behavior for the intended reason when practical.
 
-- **R — retain:** state the distinct contract and credible regression.
-- **F — fix:** retain the contract, repair weak or misleading assertions.
-- **C — consolidate:** name the keeper, the assertion to carry over, and the duplication to remove.
-- **D — delete:** show the keeper already catches the same failure, or explain why no meaningful contract exists.
+Done when each new test has a distinct regression and passes, along with its siblings.
 
-For each proposed deletion, record exact test name and location, actual failure it detects, non-test callers of the production seam, named keeper and its assertion (or why no proof is needed), relevant history, production/test-support cleanup unlocked, risk, and focused validation command. An absent keeper, indirect coverage, or blocked baseline means **defer**, not delete. Review failed tests as possible product bugs, not pruning opportunities.
+## Decide
 
-Work one coherent owner boundary at a time. Preserve independent contract cases, remove unused test-only seams if unlocked, and run the keeper plus siblings. For uncertain replacements, temporarily break the relevant production behavior and confirm the keeper goes red; restore the source byte-for-byte. Never claim a whole-subsystem audit if any owned suite or declaration was not inspected; list it as pending instead.
+Read the assertions, production entry point, callers and sibling tests, then give each test one mark:
 
-## Handoff
+- **Retain:** it protects a distinct contract against a credible regression.
+- **Fix:** the contract matters, but the assertion is weak, misleading or nondeterministic.
+- **Consolidate:** a keeper covers the same path; carry over any unique assertion, then remove the duplicate.
+- **Delete:** a keeper catches the same regression, or the test protects no ongoing contract.
+- **Defer:** a real contract has no proven keeper, or the suite is blocked. Say what would settle it.
 
-Report the scope and baseline; each removed or consolidated test with its reason and keeper; repaired and retained false positives; validation actually run and blockers; gaps and follow-ups; and production versus test LOC separately. Optimize for confidence, not test-count reduction.
+A missing keeper defers deletion only when there is a real contract. These have none by default:
+
+- one-time checks: backfills, migration shape, rollouts
+- trivial arithmetic or pass-through code
+- a library's own behavior, such as selecting a second option
+- expected values computed the same way as the code
+- states the types already make impossible
+
+Transport, serialization, persistence, timing, accessibility and vendor compatibility are separate risks: a test for one does not replace another. A failing test may be a product bug; investigate before marking it.
+
+Scale the proof to the risk. When it is unclear whether a keeper catches the regression, read the test's history and break the production behavior to confirm the keeper goes red. Before breaking it, copy the file outside the repo; afterwards restore that copy and confirm with `cmp` that they match. This preserves uncommitted work.
+
+After applying decisions, remove helpers, fixtures and exports left unused, then run the keepers and their siblings.
+
+## Report
+
+- List each fix, consolidation, deletion and deferral with four fields: test and location, reason, keeper or "no contract", and validation.
+- Group retained tests by contract.
+- State the scope, what ran, what was blocked and any coverage gaps.
