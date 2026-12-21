@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import { delegationProblem } from '../extensions/delegation-guard.ts'
 
 test('delegating to Claude cannot bypass the Pi quota pause', () => {
-  const target = { model: 'claude-opus-5-5', providerInstanceId: 'claudeAgent' }
+  const target = { model: 'claude-opus-5-6', providerInstanceId: 'claudeAgent' }
   assert.match(delegationProblem({ target }) ?? '', /quota pause/)
 })
 
