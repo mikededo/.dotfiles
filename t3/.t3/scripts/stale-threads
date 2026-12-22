@@ -1,0 +1,52 @@
+#!/bin/sh
+# Gate for the "archive stale threads" scheduled task; see archive-stale-threads.md.
+# Exits 0 with the thread ids in $list when there is something to archive.
+# Exits 1 with $list empty when there is nothing, or when the T3 database cannot be trusted.
+set -u
+
+days="${1:?usage: stale-threads <days>}"
+case "$days" in
+  '' | *[!0-9]*) echo "days must be a whole number: $days" >&2; exit 1 ;;
+esac
+
+max_per_run=50
+db="file:$HOME/.t3/userdata/statev2.sqlite?mode=ro"
+state="$HOME/.local/state/t3-stale-threads"
+list="$state/thread-ids.txt"
+
+fail() {
+  echo "stale-threads: $1" >&2
+  osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "T3 stale-threads"' -e 'end run' "$1" >/dev/null 2>&1
+  exit 1
+}
+
+mkdir -p "$state" || fail "cannot create $state"
+: > "$list" || fail "cannot write $list"
+
+known_schema=$(/usr/bin/sqlite3 -bail "$db" "
+  SELECT count(json_type(payload_json, '\$.pinnedAt')) > 0
+     AND count(json_type(payload_json, '\$.settledOverride')) > 0
+     AND count(json_type(payload_json, '\$.snoozedUntil')) > 0
+     AND count(json_type(payload_json, '\$.lineage')) > 0
+  FROM orchestration_v2_projection_threads
+") || fail "cannot read the T3 database"
+[ "$known_schema" = 1 ] || fail "the T3 thread format changed; nothing will be archived"
+
+ids=$(/usr/bin/sqlite3 -bail "$db" "
+  SELECT thread_id
+  FROM orchestration_v2_projection_threads
+  WHERE deleted_at IS NULL
+    AND archived_at IS NULL
+    AND updated_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-$days days')
+    AND json_extract(payload_json, '\$.settledOverride') = 'settled'
+    AND json_extract(payload_json, '\$.pinnedAt') IS NULL
+    AND json_extract(payload_json, '\$.snoozedUntil') IS NULL
+    AND json_extract(payload_json, '\$.lineage.parentThreadId') IS NULL
+    AND json_extract(payload_json, '\$.delegatedFrom') IS NULL
+    AND thread_id NOT IN (SELECT thread_id FROM scheduled_tasks WHERE thread_id IS NOT NULL)
+  ORDER BY updated_at
+  LIMIT $max_per_run
+") || fail "cannot query the T3 threads"
+
+[ -n "$ids" ] || exit 1
+printf '%s\n' "$ids" > "$list" || fail "cannot write $list"
