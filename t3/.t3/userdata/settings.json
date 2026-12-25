@@ -266,6 +266,22 @@
     "claudeAgent": {
       "driver": "claudeAgent",
       "usageAccess": "allowed"
+    },
+    "opencode": {
+      "driver": "opencode",
+      "displayName": "OpenCode",
+      "enabled": true,
+      "usageAccess": "allowed"
+    },
+    "antigravity": {
+      "driver": "antigravity",
+      "displayName": "Antigravity",
+      "enabled": false,
+      "usageAccess": "allowed",
+      "config": {
+        "gcpLocation": "eu",
+        "authMethod": "oauth-business"
+      }
     }
   }
 }
