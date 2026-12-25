@@ -286,9 +286,12 @@
     "worktreeSettledAfterDays": 5,
     "worktreeOnMerge": true,
     "worktreeOnDelete": true,
-    "worktreeUnchanged": true
+    "worktreeUnchanged": true,
+    "logsAfterDays": 7
   },
   "fastWorktreeCheckout": true,
+  "responseStreamingMode": "turn",
+  "autoUpdateProviders": true,
   "defaultAutoPull": true,
   "projectScriptOverrides": {
     "e1502720-12f6-4ef3-aad5-92c9ed0a5fb3": [
@@ -350,11 +353,14 @@
   "projectSettingsFolded": true,
   "providerDisplayNamesMigrated": true,
   "githubStarPromptDismissed": true,
+  "sidebarAutoSettleAfterDays": null,
   "idleCompaction": "onReturn",
   "autoResumeLimitedThreads": true,
+  "threadGroupsEnabled": true,
+  "backgroundCompactionEnabled": true,
   "sidebarAutoSettleOnMerge": false,
   "defaultTheme": "linear",
-  "defaultThemeSetAt": "2026-12-12T09:26:44.787Z",
+  "defaultThemeSetAt": "2026-12-14T09:17:25.611Z",
   "defaultThreadEnvMode": "local",
   "addProjectBaseDirectory": "~/Documents",
   "textGenerationModelSelection": {
