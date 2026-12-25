@@ -39,6 +39,10 @@ action = "float"
 bundle_id = "com.apple.finder"
 action = "float"
 
+[[rules]]
+bundle_id = "com.apple.Notes"
+action = "float"
+
 [settings]
 hud_style = "layouts"
 mouse_follows_focus = "display"
@@ -46,3 +50,4 @@ update_channel = "dev"
 
 [labs]
 activity = true
+command_tab = true
