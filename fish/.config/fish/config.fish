@@ -25,3 +25,7 @@ if command -v fnm >/dev/null
 end
 
 fish_config theme choose custom
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/Users/mikededo/.local/bin" $PATH
