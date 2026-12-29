@@ -2,7 +2,7 @@ import type { ExtensionAPI } from '@earendil-works/pi-coding-agent'
 
 // Vault rules that children never see, enforced at the tool call: workflows/orchestration.md and memory/MEMORY.md.
 const ALLOWED_PROVIDERS = new Set(['codex', 'pi'])
-// Cursor's plan is kept for Gemini (councils), Auto and Grok 4.7 when the user names it: orchestration.md#t3-providers.
+// Cursor's plan is kept for Gemini (councils), Auto and Grok 4.7 when the user names it: delegation.md#t3-providers.
 const ALLOWED_ON_CURSOR = /gemini|auto|^grok-4\.7$/i
 const ASKS_FOR_PR = /\b(abr\w*|abre|open\w*|crea\w*|create\w*) (una |la |las |a |the |its |su |sus )?(draft )?(PRs?|pull requests?)\b|gh pr create/i
 const ASSIGNS_PR = /--assignee @me|--add-assignee @me/

@@ -19,7 +19,7 @@ Cover every decision the task depends on, including the ones you consider obviou
 
 ## 2. Launch the devil's advocate
 
-Pick a model from a different family than yours, since a model argues weakly against its own reasoning. In T3 use `delegate_task` with `mode: "wait"`; elsewhere use the harness's subagent tool. Take the target ids and effort from the vault's `workflows/orchestration.md`. The subagent starts with no history, so the brief carries everything: the goal, exact paths, the position, any screenshots or URLs, and the brief in [`ADVOCATE.md`](ADVOCATE.md), passed verbatim.
+Pick a model from a different family than yours, since a model argues weakly against its own reasoning. In T3 use `delegate_task` with `mode: "wait"`; elsewhere use the harness's subagent tool. Take the target ids and effort from the vault's `workflows/delegation.md`. The subagent starts with no history, so the brief carries everything: the goal, exact paths, the position, any screenshots or URLs, and the brief in [`ADVOCATE.md`](ADVOCATE.md), passed verbatim.
 
 The advocate only reads. It never edits files.
 
