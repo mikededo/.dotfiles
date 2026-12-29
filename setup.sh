@@ -26,6 +26,7 @@ packages=(
   pi
   spaceman
   starship
+  switchblade
   t3
   tmux
 )
@@ -50,6 +51,10 @@ fi
 stow_it() {
   package="$1"
   folding="--no-folding"
+
+  # Switchblade replaces its files on save, so the whole directory must be the link:
+  # https://github.com/anomalyco/switchblade/blob/dev/docs/SYNC.md#dotfiles-tooling-rules
+  [ "$package" = "switchblade" ] && folding=""
 
   stow $folding -vR "$package" --ignore='(^|\W)\.gitkeep($|\W)' --ignore='(^|\W).DS_Store($|\W)'
 }

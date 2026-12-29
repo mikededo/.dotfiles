@@ -1,0 +1,22 @@
+# switchblade-overrides v2
+H	cmd:window_left_half	10	4	⌃⇧H
+H	cmd:window_right_half	10	37	⌃⇧L
+H	cmd:window_top_half	10	40	⌃⇧K
+H	cmd:window_bottom_half	10	38	⌃⇧J
+H	cmd:window_maximize	10	46	⌃⇧M
+H	cmd:window_almost_maximize	10	45	⌃⇧N
+H	cmd:window_first_third	10	2	⌃⇧D
+H	cmd:window_last_two_thirds	10	17	⌃⇧T
+H	cmd:window_next_display	10	34	⌃⇧I
+H	app:/Applications/Ghostty.app	15	5	✦⇧G
+H	app:/Applications/Helium.app	15	8	✦⇧C
+H	app:/Applications/Hex.app	15	4	✦⇧H
+H	app:/Applications/Linear.app	15	0	✦⇧A
+H	app:/Applications/Pen.app	15	35	✦⇧P
+H	app:/Applications/Slack.app	15	17	✦⇧T
+H	app:/Applications/Spotify.app	15	1	✦⇧S
+H	app:/Applications/T3 Code (Nightly).app	15	31	✦⇧O
+K	cmd+space
+N	velvet
+L	1
+T	0

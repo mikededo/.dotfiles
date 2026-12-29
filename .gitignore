@@ -9,3 +9,8 @@ pi/.pi/agent/npm/
 pi/.pi/agent/node_modules/
 pi/.pi/agent/git/
 pi/.pi/agent/bin/
+
+switchblade/.config/switchblade/*
+!switchblade/.config/switchblade/glass.tsv
+!switchblade/.config/switchblade/glass-custom-*.tsv
+!switchblade/.config/switchblade/overrides.tsv
