@@ -24,7 +24,6 @@ packages=(
   mcp
   nvim
   pi
-  spaceman
   starship
   switchblade
   t3
