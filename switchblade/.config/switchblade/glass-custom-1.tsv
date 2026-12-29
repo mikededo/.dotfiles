@@ -5,7 +5,7 @@ glass_opacity	0
 backdrop_frost	0.8
 native_tint	0
 shadow_opacity	0.36
-fill_alpha	0.8
+fill_alpha	0.57
 rim_alpha	0.6
 edge_glow	0
 edge_band_px	8.5
@@ -13,9 +13,9 @@ rim_focus	0
 inner_wash	0
 pill_fill	0.024
 pill_rim	0
-fill_r	219
-fill_g	219
-fill_b	219
+fill_r	190
+fill_g	190
+fill_b	190
 rim_r	255
 rim_g	255
 rim_b	255
