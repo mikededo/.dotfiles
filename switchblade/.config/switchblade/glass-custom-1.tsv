@@ -3,9 +3,9 @@ style	regular
 backdrop	auto
 glass_opacity	0
 backdrop_frost	0.8
-native_tint	0.7
+native_tint	0
 shadow_opacity	0
-fill_alpha	0
+fill_alpha	0.8
 rim_alpha	0
 edge_glow	0
 edge_band_px	8.5
@@ -13,9 +13,9 @@ rim_focus	0
 inner_wash	0
 pill_fill	0.024
 pill_rim	0
-fill_r	240
-fill_g	240
-fill_b	240
+fill_r	219
+fill_g	219
+fill_b	219
 rim_r	32
 rim_g	32
 rim_b	32
