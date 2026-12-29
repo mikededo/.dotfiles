@@ -2,11 +2,11 @@ preset	4
 style	regular
 backdrop	auto
 glass_opacity	0
-backdrop_frost	0.8
-native_tint	0.5
-shadow_opacity	0.36
+backdrop_frost	0.6
+native_tint	0.25
+shadow_opacity	0
 fill_alpha	0
-rim_alpha	0.055
+rim_alpha	0
 edge_glow	0
 edge_band_px	8.5
 rim_focus	0
